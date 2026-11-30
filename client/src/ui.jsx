@@ -5,7 +5,11 @@ export function Page({ title, subtitle, error, children }) {
         <h1>{title}</h1>
         {subtitle && <p>{subtitle}</p>}
       </header>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {children}
     </>
   );
@@ -15,8 +19,13 @@ export const Empty = ({ children }) => <p className="empty">{children}</p>;
 
 export function DeleteButton({ label, onClick }) {
   return (
-    <button type="button" className="icon" aria-label={`Delete ${label}`} title="Delete"
-      onClick={() => window.confirm(`Delete "${label}"?`) && onClick()}>
+    <button
+      type="button"
+      className="icon"
+      aria-label={`Delete ${label}`}
+      title="Delete"
+      onClick={() => window.confirm(`Delete "${label}"?`) && onClick()}
+    >
       ✕
     </button>
   );
@@ -24,7 +33,11 @@ export function DeleteButton({ label, onClick }) {
 
 export const Avatar = ({ name = '?' }) => {
   const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 360;
-  return <span className="avatar" style={{ background: `hsl(${hue} 55% 38%)` }}>{name[0]?.toUpperCase()}</span>;
+  return (
+    <span className="avatar" style={{ background: `hsl(${hue} 55% 38%)` }}>
+      {name[0]?.toUpperCase()}
+    </span>
+  );
 };
 
 // Reads a form's fields into an object, then clears it if the submit succeeded.

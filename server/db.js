@@ -6,7 +6,16 @@ import path from 'node:path';
 import Datastore from '@seald-io/nedb';
 import { MongoClient } from 'mongodb';
 
-const NAMES = ['users', 'families', 'events', 'tasks', 'shopping', 'messages', 'photos', 'locations'];
+const NAMES = [
+  'users',
+  'families',
+  'events',
+  'tasks',
+  'shopping',
+  'messages',
+  'photos',
+  'locations',
+];
 const UNIQUE = { users: 'email', families: 'code' };
 
 function mongoCollection(col) {

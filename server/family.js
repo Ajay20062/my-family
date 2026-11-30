@@ -5,7 +5,8 @@ import { HttpError, text } from './validate.js';
 
 // No 0/O or 1/I, so codes are easy to read out loud.
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newCode = () => Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
+const newCode = () =>
+  Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join('');
 
 export function familyRoutes(db, live) {
   const router = express.Router();

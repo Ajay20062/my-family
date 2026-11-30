@@ -19,14 +19,19 @@ export function date(value, label, { required = true } = {}) {
   const clean = text(value, label, { required });
   if (!clean) return '';
   const parsed = new Date(`${clean}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(clean) || Number.isNaN(+parsed) || !parsed.toISOString().startsWith(clean))
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(clean) ||
+    Number.isNaN(+parsed) ||
+    !parsed.toISOString().startsWith(clean)
+  )
     throw new HttpError(400, `${label} must be a valid date`);
   return clean;
 }
 
 export function time(value) {
   const clean = text(value, 'Time', { required: false });
-  if (clean && !/^([01]\d|2[0-3]):[0-5]\d$/.test(clean)) throw new HttpError(400, 'Time must be HH:MM');
+  if (clean && !/^([01]\d|2[0-3]):[0-5]\d$/.test(clean))
+    throw new HttpError(400, 'Time must be HH:MM');
   return clean;
 }
 

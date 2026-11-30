@@ -3,15 +3,15 @@ import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import { api, getToken, setToken } from './api.js';
 import { AppContext } from './context.js';
-import { Login, FamilySetup } from './pages/Auth.jsx';
-import Home from './pages/Home.jsx';
-import Calendar from './pages/Calendar.jsx';
-import Tasks from './pages/Tasks.jsx';
-import Shopping from './pages/Shopping.jsx';
-import Chat from './pages/Chat.jsx';
-import Photos from './pages/Photos.jsx';
-import Location from './pages/Location.jsx';
-import Family from './pages/Family.jsx';
+import { Login, FamilySetup } from './Auth.jsx';
+import Home from './Home.jsx';
+import Calendar from './Calendar.jsx';
+import Tasks from './Tasks.jsx';
+import Shopping from './Shopping.jsx';
+import Chat from './Chat.jsx';
+import Photos from './Photos.jsx';
+import Location from './Location.jsx';
+import Family from './Family.jsx';
 
 const NAV = [
   ['/', '🏠', 'Home', Home],
@@ -31,8 +31,14 @@ export default function App() {
   const [error, setError] = useState('');
 
   const refresh = useCallback(
-    () => api('/me').then((data) => (setMe(data), setError(''))).catch((e) => setError(e.message)),
-    [],
+    () =>
+      api('/me')
+        .then((data) => {
+          setMe(data);
+          setError('');
+        })
+        .catch((e) => setError(e.message)),
+    []
   );
 
   const signIn = (value) => {
@@ -73,7 +79,9 @@ export default function App() {
       ) : (
         <div className="shell">
           <nav aria-label="Main">
-            <div className="brand">🏡 <span>{me.family.name}</span></div>
+            <div className="brand">
+              🏡 <span>{me.family.name}</span>
+            </div>
             {NAV.map(([to, icon, label]) => (
               <NavLink key={to} to={to} end>
                 <span aria-hidden="true">{icon}</span>

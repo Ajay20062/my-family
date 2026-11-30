@@ -1,62 +1,85 @@
 # Family App
 
-A shared space for a family: calendar, tasks, shopping list, chat, photos and location.
+A self-hosted, shared space for a family: calendar, tasks, shopping list, chat, photos and opt-in location sharing. One Node.js process serves both the API and the built React app, and updates appear live for everyone via Socket.IO.
 
-## Run it
+## Requirements
 
-Needs Node.js 20.19 or newer (22 LTS recommended).
+- Node.js 20.19 or newer (Node 22 LTS recommended)
+- No database installation required by default (see [Database](#database))
 
-    npm install
-    npm run build
-    npm start
+## Getting started
 
-Open http://localhost:4000. Create an account, create a family, then give the invite code
-(on the Family page) to others. To try two users on one computer, use a normal window and
-a private window.
+```sh
+npm install
+npm run build
+npm start
+```
+
+Then open <http://localhost:4000>. Create an account, create a family, and share the invite code (shown on the Family page) with the rest of the household. To test two users on one computer, use a normal browser window and a private window.
 
 ## Features
 
-| Screen | What it does |
-|---|---|
-| Home | Upcoming events, your tasks, shopping items, latest messages |
-| Calendar | Month view, events, reminders, yearly birthdays |
-| Tasks | Assign to a member, due dates, mark done, filter by person |
-| Shopping | Shared list with quantities, clear bought items |
-| Chat | Live family chat; delete your own messages |
-| Photos | Upload (up to 5 MB), captions, delete |
-| Location | Opt-in sharing of your current position, map view, stop any time |
-| Family | Invite code, member list, log out, leave |
+| Screen   | What it does                                                      |
+| -------- | ----------------------------------------------------------------- |
+| Home     | Upcoming events, your open tasks, shopping items, latest messages |
+| Calendar | Month view, events, reminders, birthdays that repeat yearly       |
+| Tasks    | Assign to a member, due dates, mark done, filter by person        |
+| Shopping | Shared list with quantities, clear bought items                   |
+| Chat     | Live family chat; authors can delete their own messages           |
+| Photos   | Upload (up to 5 MB), captions, delete                             |
+| Location | Opt-in sharing of your current position, map view, stop any time  |
+| Family   | Invite code, member list, log out, leave the family               |
 
 ## Database
 
-By default data is saved in the `data/` folder using NeDB, an embedded database with
-MongoDB-style queries, so there is nothing to install.
+By default data is stored in the `data/` folder using NeDB, an embedded, file-based database with MongoDB-style queries, so there is nothing to install.
 
-To use MongoDB, copy `.env.example` to `.env` and set `MONGODB_URI` (local or Atlas).
-Existing data is not moved between the two. Photos stay in `data/uploads` either way.
-The MongoDB driver has not been run against a real server yet. To test it, use an EMPTY,
-disposable database:
+To use MongoDB instead, copy `.env.example` to `.env` and set `MONGODB_URI` (local or Atlas). Existing data is not migrated between the two; photos stay in `data/uploads` either way.
 
-    TEST_MONGODB_URI=mongodb://127.0.0.1:27017/familytest npm test
-
-(Windows PowerShell: `$env:TEST_MONGODB_URI="..."; npm test`)
+> **Note:** The MongoDB driver has not been run against a real server yet. If you want to try it, use an empty, disposable database:
+>
+> ```sh
+> TEST_MONGODB_URI=mongodb://127.0.0.1:27017/familytest npm test
+> ```
+>
+> On Windows PowerShell: `$env:TEST_MONGODB_URI="mongodb://127.0.0.1:27017/familytest"; npm test`
 
 ## Development
 
-    npm run dev     # API on :4000, React with hot reload on :5173
-    npm test        # API tests
+```sh
+npm run dev     # API on :4000, React with hot reload on :5173
+npm test        # API tests
+npm run format  # Format all source files with Prettier
+```
 
 ## Project layout
 
-    server/   Express API, Socket.IO, login (JWT + bcrypt), database layer
-    client/   React app (Vite, React Router)
-    tests/    API tests
+```
+server/   Express API, Socket.IO, authentication (JWT + bcrypt), database layer, API tests
+client/   React app (Vite, React Router)
+```
 
-## Limits
+## Environment variables
+
+| Variable      | Purpose                                                        |
+| ------------- | -------------------------------------------------------------- |
+| `PORT`        | HTTP port (default `4000`)                                     |
+| `DATA_DIR`    | Where the embedded database and uploads live (default `data/`) |
+| `MONGODB_URI` | Set to use MongoDB instead of the embedded database            |
+| `JWT_SECRET`  | Optional; generated and stored in `data/` if not provided      |
+
+## Known limits
 
 - Reminders appear in the app only; there are no push or email notifications.
-- No password reset.
+- There is no password reset.
 - Location is a snapshot taken when you press the button, not continuous tracking.
 - On phones, location sharing and the copy button need HTTPS (localhost is fine on a computer).
 - Anyone with the invite code can join, and the code cannot be changed yet.
-- Before putting it online, serve it over HTTPS and keep the `data/` folder backed up.
+
+## Security notes
+
+Before putting the app online:
+
+- Serve it over HTTPS.
+- Back up the `data/` folder.
+- Set a strong `JWT_SECRET` in the environment rather than relying on the generated one.

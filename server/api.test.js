@@ -12,7 +12,11 @@ const people = {};
 before(async () => {
   dir = await mkdtemp(path.join(os.tmpdir(), 'family-'));
   // TEST_MONGODB_URI should point to an empty, disposable database.
-  app = await createApp({ dataDir: dir, mongoUri: process.env.TEST_MONGODB_URI, jwtSecret: 'test-secret' });
+  app = await createApp({
+    dataDir: dir,
+    mongoUri: process.env.TEST_MONGODB_URI,
+    jwtSecret: 'test-secret',
+  });
   await new Promise((r) => app.server.listen(0, r));
   base = `http://localhost:${app.server.address().port}`;
 });
@@ -25,7 +29,11 @@ async function call(method, url, { who, body, form } = {}) {
   const headers = {};
   if (who) headers.Authorization = `Bearer ${people[who].token}`;
   if (body) headers['Content-Type'] = 'application/json';
-  const res = await fetch(base + '/api' + url, { method, headers, body: form || (body && JSON.stringify(body)) });
+  const res = await fetch(base + '/api' + url, {
+    method,
+    headers,
+    body: form || (body && JSON.stringify(body)),
+  });
   const isJson = res.headers.get('content-type')?.includes('json');
   return { status: res.status, data: isJson ? await res.json() : await res.arrayBuffer() };
 }
@@ -43,18 +51,25 @@ test('register and login', async () => {
     body: { name: 'x', email: 'ASHA@example.com', password: 'password123' },
   });
   assert.equal(dup.status, 409);
-  const ok = await call('POST', '/auth/login', { body: { email: 'asha@example.com', password: 'password123' } });
+  const ok = await call('POST', '/auth/login', {
+    body: { email: 'asha@example.com', password: 'password123' },
+  });
   assert.equal(ok.status, 200);
-  const bad = await call('POST', '/auth/login', { body: { email: 'asha@example.com', password: 'wrongpass1' } });
+  const bad = await call('POST', '/auth/login', {
+    body: { email: 'asha@example.com', password: 'wrongpass1' },
+  });
   assert.equal(bad.status, 401);
-  const inject = await call('POST', '/auth/login', { body: { email: { $ne: null }, password: 'x' } });
+  const inject = await call('POST', '/auth/login', {
+    body: { email: { $ne: null }, password: 'x' },
+  });
   assert.equal(inject.status, 400);
   assert.equal((await call('GET', '/me')).status, 401);
 });
 
 test('repeated wrong passwords are blocked', async () => {
   const body = { email: 'nobody@example.com', password: 'wrongpass1' };
-  for (let i = 0; i < 10; i++) assert.equal((await call('POST', '/auth/login', { body })).status, 401);
+  for (let i = 0; i < 10; i++)
+    assert.equal((await call('POST', '/auth/login', { body })).status, 401);
   assert.equal((await call('POST', '/auth/login', { body })).status, 429);
 });
 
@@ -64,10 +79,14 @@ test('create and join a family', async () => {
   assert.equal(made.status, 201);
   assert.match(made.data.family.code, /^[A-Z2-9]{8}$/);
   const joined = await call('POST', '/family/join', {
-    who: 'ravi', body: { code: made.data.family.code.toLowerCase() },
+    who: 'ravi',
+    body: { code: made.data.family.code.toLowerCase() },
   });
   assert.equal(joined.data.members.length, 2);
-  assert.equal((await call('POST', '/family/join', { who: 'stranger', body: { code: 'NOPE' } })).status, 404);
+  assert.equal(
+    (await call('POST', '/family/join', { who: 'stranger', body: { code: 'NOPE' } })).status,
+    404
+  );
   await call('POST', '/family', { who: 'stranger', body: { name: 'Other' } });
 });
 
@@ -85,7 +104,10 @@ for (const [name, create, change] of [
     assert.equal(upd.status, 200);
     for (const [k, v] of Object.entries(change)) assert.equal(upd.data[k], v);
     assert.equal((await call('GET', `/${name}`, { who: 'stranger' })).data.length, 0);
-    assert.equal((await call('PATCH', `/${name}/${id}`, { who: 'stranger', body: change })).status, 404);
+    assert.equal(
+      (await call('PATCH', `/${name}/${id}`, { who: 'stranger', body: change })).status,
+      404
+    );
     assert.equal((await call('DELETE', `/${name}/${id}`, { who: 'stranger' })).status, 404);
     assert.equal((await call('DELETE', `/${name}/${id}`, { who: 'asha' })).status, 204);
   });
@@ -132,7 +154,9 @@ test('chat is live, private, and only the author can delete', async () => {
 
 test('photos: upload, view, isolate, reject non-images, delete', async () => {
   const png = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWMvMAAAAABJRU5ErkJggg==', 'base64');
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWMvMAAAAABJRU5ErkJggg==',
+    'base64'
+  );
   const form = (bytes) => {
     const f = new FormData();
     f.append('caption', 'Holiday');
@@ -144,18 +168,34 @@ test('photos: upload, view, isolate, reject non-images, delete', async () => {
   const file = await call('GET', `/photos/${up.data._id}/file`, { who: 'ravi' });
   assert.equal(file.data.byteLength, png.length);
   assert.equal((await call('GET', `/photos/${up.data._id}/file`, { who: 'stranger' })).status, 404);
-  assert.equal((await call('POST', '/photos', { who: 'asha', form: form('<script>') })).status, 400);
-  assert.equal((await call('POST', '/photos', { who: 'asha', form: form(Buffer.alloc(6 * 1024 * 1024)) })).status, 413);
+  assert.equal(
+    (await call('POST', '/photos', { who: 'asha', form: form('<script>') })).status,
+    400
+  );
+  assert.equal(
+    (await call('POST', '/photos', { who: 'asha', form: form(Buffer.alloc(6 * 1024 * 1024)) }))
+      .status,
+    413
+  );
   assert.equal((await call('DELETE', `/photos/${up.data._id}`, { who: 'ravi' })).status, 204);
 });
 
 test('location sharing is opt-in and leaving removes it', async () => {
   assert.equal((await call('GET', '/locations', { who: 'asha' })).data.length, 0);
-  assert.equal((await call('PUT', '/locations/me', { who: 'ravi', body: { lat: 13.08, lng: 80.27 } })).status, 200);
-  assert.equal((await call('PUT', '/locations/me', { who: 'ravi', body: { lat: 200, lng: 0 } })).status, 400);
+  assert.equal(
+    (await call('PUT', '/locations/me', { who: 'ravi', body: { lat: 13.08, lng: 80.27 } })).status,
+    200
+  );
+  assert.equal(
+    (await call('PUT', '/locations/me', { who: 'ravi', body: { lat: 200, lng: 0 } })).status,
+    400
+  );
   assert.equal((await call('GET', '/locations', { who: 'asha' })).data.length, 1);
   assert.equal((await call('GET', '/locations', { who: 'stranger' })).data.length, 0);
-  await call('POST', '/tasks', { who: 'asha', body: { title: 'Bins', assigneeId: people.ravi.user.id } });
+  await call('POST', '/tasks', {
+    who: 'asha',
+    body: { title: 'Bins', assigneeId: people.ravi.user.id },
+  });
   await call('POST', '/family/leave', { who: 'ravi' });
   assert.equal((await call('GET', '/locations', { who: 'asha' })).data.length, 0);
   assert.equal((await call('GET', '/tasks', { who: 'asha' })).data[0].assigneeId, null);

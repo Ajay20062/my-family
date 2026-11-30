@@ -18,7 +18,7 @@ export function useLive(resource) {
           setError('');
         })
         .catch((e) => setError(e.message)),
-    [resource],
+    [resource]
   );
 
   useEffect(() => {

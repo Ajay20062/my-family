@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { api } from '../api.js';
-import { useApp, useLive, useAction } from '../context.js';
-import { ago } from '../dates.js';
-import { Page, Empty, DeleteButton, Avatar } from '../ui.jsx';
+import { api } from './api.js';
+import { useApp, useLive, useAction } from './context.js';
+import { ago } from './dates.js';
+import { Page, Empty, DeleteButton, Avatar } from './ui.jsx';
 
 export default function Chat() {
   const { user } = useApp();
@@ -30,15 +30,29 @@ export default function Chat() {
           {chat.items.map((m) => (
             <div key={m._id} className={m.createdBy === user.id ? 'msg own' : 'msg'}>
               <Avatar name={m.authorName} />
-              <div className="bubble"><small>{m.authorName} · {ago(m.createdAt)}</small>{m.body}</div>
+              <div className="bubble">
+                <small>
+                  {m.authorName} · {ago(m.createdAt)}
+                </small>
+                {m.body}
+              </div>
               {m.createdBy === user.id && (
-                <DeleteButton label={m.body.slice(0, 30)} onClick={() => run(() => api(`/messages/${m._id}`, { method: 'DELETE' }))} />
+                <DeleteButton
+                  label={m.body.slice(0, 30)}
+                  onClick={() => run(() => api(`/messages/${m._id}`, { method: 'DELETE' }))}
+                />
               )}
             </div>
           ))}
         </div>
         <form className="send" onSubmit={send}>
-          <input aria-label="Message" placeholder="Write a message" value={draft} maxLength={1000} onChange={(e) => setDraft(e.target.value)} />
+          <input
+            aria-label="Message"
+            placeholder="Write a message"
+            value={draft}
+            maxLength={1000}
+            onChange={(e) => setDraft(e.target.value)}
+          />
           <button disabled={busy || !draft.trim()}>Send</button>
         </form>
       </section>

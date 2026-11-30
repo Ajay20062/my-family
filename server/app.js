@@ -43,7 +43,9 @@ export async function createApp({ dataDir = path.join(root, 'data'), mongoUri, j
 
   io.use(async (socket, next) => {
     try {
-      const user = await db.users.findOne({ _id: verifyToken(socket.handshake.auth.token, secret) });
+      const user = await db.users.findOne({
+        _id: verifyToken(socket.handshake.auth.token, secret),
+      });
       if (!user) throw new Error();
       socket.data = { userId: user._id, familyId: user.familyId };
       next();
@@ -91,7 +93,8 @@ export async function createApp({ dataDir = path.join(root, 'data'), mongoUri, j
   });
 
   app.use((err, req, res, next) => {
-    if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Photo must be under 5 MB' });
+    if (err.code === 'LIMIT_FILE_SIZE')
+      return res.status(413).json({ error: 'Photo must be under 5 MB' });
     if (err.code === 11000 || err.errorType === 'uniqueViolated')
       return res.status(409).json({ error: 'That already exists' });
     const status = err.status || (err.name === 'MulterError' ? 400 : 500);

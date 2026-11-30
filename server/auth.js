@@ -31,7 +31,8 @@ function loginLimiter() {
     check(key) {
       const f = failures.get(key);
       if (f && Date.now() - f.since > WINDOW) failures.delete(key);
-      else if (f && f.count >= 10) throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
+      else if (f && f.count >= 10)
+        throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
     },
     fail(key) {
       const f = failures.get(key) || { count: 0, since: Date.now() };
@@ -57,7 +58,8 @@ export function authRoutes(db, secret) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email');
     if (typeof password !== 'string' || password.length < 8 || password.length > 72)
       throw new HttpError(400, 'Password must be 8 to 72 characters');
-    if (await db.users.findOne({ email })) throw new HttpError(409, 'That email is already registered');
+    if (await db.users.findOne({ email }))
+      throw new HttpError(409, 'That email is already registered');
     const user = await db.users.insert({
       name,
       email,
@@ -69,7 +71,7 @@ export function authRoutes(db, secret) {
 
   router.post('/login', async (req, res) => {
     const email = text(req.body.email, 'Email', { max: 120 }).toLowerCase();
-    const password = text(req.body.password, 'Password', { max: 200 }) && req.body.password;
+    const password = text(req.body.password, 'Password', { max: 200 });
     const key = `${req.ip}|${email}`;
     limiter.check(key);
     const user = await db.users.findOne({ email });

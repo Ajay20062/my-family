@@ -6,7 +6,11 @@ export async function api(path, { method = 'GET', body, form, blob } = {}) {
   const headers = {};
   if (getToken()) headers.Authorization = `Bearer ${getToken()}`;
   if (body) headers['Content-Type'] = 'application/json';
-  const res = await fetch(`/api${path}`, { method, headers, body: form || (body && JSON.stringify(body)) });
+  const res = await fetch(`/api${path}`, {
+    method,
+    headers,
+    body: form || (body && JSON.stringify(body)),
+  });
   if (res.status === 401 && !path.startsWith('/auth/')) {
     setToken(null);
     window.location.assign('/');

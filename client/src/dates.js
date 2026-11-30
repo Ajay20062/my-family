@@ -3,7 +3,12 @@ export const toKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d
 export const today = () => toKey(new Date());
 
 export const niceDate = (key) =>
-  new Date(`${key}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  new Date(`${key}T00:00:00`).toLocaleDateString(undefined, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
 // The date an event falls on in a given year. Birthdays repeat; 29 Feb moves to 28 Feb.
 export function dateInYear(event, year) {
@@ -20,7 +25,8 @@ export function upcoming(events, limit = 5) {
   return events
     .map((e) => {
       let on = dateInYear(e, year);
-      if (e.type === 'birthday' && (!on || on < now)) on = dateInYear(e, Math.max(year + 1, Number(e.date.slice(0, 4))));
+      if (e.type === 'birthday' && (!on || on < now))
+        on = dateInYear(e, Math.max(year + 1, Number(e.date.slice(0, 4))));
       return { ...e, on };
     })
     .filter((e) => e.on >= now)

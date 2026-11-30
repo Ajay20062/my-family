@@ -1,8 +1,11 @@
 {
   "name": "family-app",
   "version": "1.0.0",
+  "description": "A shared space for a family: calendar, tasks, shopping list, chat, photos and location.",
+  "license": "MIT",
   "private": true,
   "type": "module",
+  "main": "server/index.js",
   "engines": {
     "node": ">=20.19"
   },
@@ -10,7 +13,8 @@
     "build": "vite build client",
     "start": "node server/index.js",
     "dev": "concurrently \"node --watch server/index.js\" \"vite client\"",
-    "test": "node --test tests/api.test.js"
+    "test": "node --test server/api.test.js",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@seald-io/nedb": "^4.1.2",
@@ -29,6 +33,7 @@
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",
     "concurrently": "^10.0.7",
+    "prettier": "^3.10.1",
     "vite": "^8.4.0"
   }
 }
