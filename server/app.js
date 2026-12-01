@@ -106,5 +106,5 @@ export async function createApp({ dataDir = path.join(root, 'data'), mongoUri, j
     await new Promise((resolve) => io.close(resolve));
     await db.close();
   };
-  return { server, db, close };
+  return { app, server, db, close };
 }

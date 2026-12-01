@@ -68,6 +68,19 @@ client/   React app (Vite, React Router)
 | `MONGODB_URI` | Set to use MongoDB instead of the embedded database            |
 | `JWT_SECRET`  | Optional; generated and stored in `data/` if not provided      |
 
+## Deploy to Vercel
+
+The app can be deployed as a Vercel project with MongoDB Atlas:
+
+1. Create a MongoDB Atlas database and set `MONGODB_URI` to its connection string.
+2. Set `JWT_SECRET` to a strong random value.
+3. Import the repository into Vercel.
+4. Vercel uses `npm run build` and the included `vercel.json` routing automatically.
+
+Vercel serverless functions require MongoDB; the built-in NeDB file database is for local
+self-hosting and is not persistent on Vercel. The app's live Socket.IO updates are limited
+on serverless platforms, so Vercel deployments use the same REST API with per-screen refreshes.
+
 ## Known limits
 
 - Reminders appear in the app only; there are no push or email notifications.

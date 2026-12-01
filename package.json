@@ -11,6 +11,7 @@
   },
   "scripts": {
     "build": "vite build client",
+    "vercel-build": "npm run build",
     "start": "node server/index.js",
     "dev": "concurrently \"node --watch server/index.js\" \"vite client\"",
     "test": "node --test server/api.test.js",

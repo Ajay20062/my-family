@@ -36,10 +36,16 @@ export function photoRoutes(db, live, dataDir) {
     if (!mime) throw new HttpError(400, 'Only JPG, PNG, GIF or WebP images are allowed');
     const caption = text(req.body?.caption, 'Caption', { max: 200, required: false });
     const file = randomUUID();
-    await writeFile(path.join(folder, file), req.file.buffer);
+    let data;
+    if (db.kind === 'MongoDB') {
+      data = req.file.buffer.toString('base64');
+    } else {
+      await writeFile(path.join(folder, file), req.file.buffer);
+    }
     const saved = await db.photos.insert({
       file,
       mime,
+      ...(data ? { data } : {}),
       caption,
       familyId: req.user.familyId,
       createdBy: req.user._id,
@@ -58,13 +64,14 @@ export function photoRoutes(db, live, dataDir) {
   router.get('/photos/:id/file', async (req, res) => {
     const photo = await mine(req);
     res.type(photo.mime).set('Cache-Control', 'private, max-age=3600');
+    if (photo.data) return res.send(Buffer.from(photo.data, 'base64'));
     res.sendFile(photo.file, { root: folder });
   });
 
   router.delete('/photos/:id', async (req, res) => {
     const photo = await mine(req);
     await db.photos.remove({ _id: photo._id });
-    await unlink(path.join(folder, photo.file)).catch(() => {});
+    if (db.kind !== 'MongoDB') await unlink(path.join(folder, photo.file)).catch(() => {});
     live.changed(req.user.familyId, 'photos');
     res.status(204).end();
   });
