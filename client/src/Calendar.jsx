@@ -89,7 +89,9 @@ export default function Calendar() {
               ))}
             </ul>
           ) : (
-            <Empty>Nothing on this day.</Empty>
+            <Empty>
+              {events.loading ? 'Loading your calendar…' : 'Nothing on this day. Add a plan below.'}
+            </Empty>
           )}
           <h3>Add to this day</h3>
           <form

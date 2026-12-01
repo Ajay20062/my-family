@@ -26,7 +26,15 @@ export default function Chat() {
     <Page title="Family chat" error={error || chat.error}>
       <section className="card chat">
         <div className="messages" ref={box} aria-live="polite">
-          {!chat.items.length && <Empty>{chat.loading ? 'Loading…' : 'No messages yet.'}</Empty>}
+          {!chat.items.length && (
+            <Empty>
+              {chat.loading
+                ? 'Loading your family conversation…'
+                : chat.error
+                  ? 'Messages are unavailable right now.'
+                  : 'No messages yet. Send the first hello.'}
+            </Empty>
+          )}
           {chat.items.map((m) => (
             <div key={m._id} className={m.createdBy === user.id ? 'msg own' : 'msg'}>
               <Avatar name={m.authorName} />
@@ -53,7 +61,7 @@ export default function Chat() {
             maxLength={1000}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <button disabled={busy || !draft.trim()}>Send</button>
+          <button disabled={busy || !draft.trim()}>{busy ? 'Sending…' : 'Send'}</button>
         </form>
       </section>
     </Page>

@@ -6,6 +6,7 @@ import { Page, Empty, DeleteButton, submit } from './ui.jsx';
 // Photos need the login token, so they are fetched and shown from a temporary object URL.
 function Photo({ photo }) {
   const [src, setSrc] = useState('');
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     let url = '';
     let gone = false;
@@ -15,7 +16,9 @@ function Photo({ photo }) {
         url = URL.createObjectURL(blob);
         setSrc(url);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!gone) setFailed(true);
+      });
     return () => {
       gone = true;
       URL.revokeObjectURL(url);
@@ -24,7 +27,9 @@ function Photo({ photo }) {
   return src ? (
     <img src={src} alt={photo.caption || 'Family photo'} />
   ) : (
-    <div className="placeholder">Loading…</div>
+    <div className="placeholder" role="status">
+      {failed ? 'Photo unavailable' : 'Loading photo…'}
+    </div>
   );
 }
 

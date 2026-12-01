@@ -6,7 +6,7 @@ export function Page({ title, subtitle, error, children }) {
         {subtitle && <p>{subtitle}</p>}
       </header>
       {error && (
-        <p className="error" role="alert">
+        <p className="error notice" role="alert" aria-live="assertive">
           {error}
         </p>
       )}
@@ -15,7 +15,11 @@ export function Page({ title, subtitle, error, children }) {
   );
 }
 
-export const Empty = ({ children }) => <p className="empty">{children}</p>;
+export const Empty = ({ children }) => (
+  <p className="empty" role="status">
+    {children}
+  </p>
+);
 
 export function DeleteButton({ label, onClick }) {
   return (
@@ -26,7 +30,16 @@ export function DeleteButton({ label, onClick }) {
       title="Delete"
       onClick={() => window.confirm(`Delete "${label}"?`) && onClick()}
     >
-      ✕
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      >
+        <path d="m5 5 10 10M15 5 5 15" />
+      </svg>
     </button>
   );
 }
@@ -34,7 +47,7 @@ export function DeleteButton({ label, onClick }) {
 export const Avatar = ({ name = '?' }) => {
   const hue = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 360;
   return (
-    <span className="avatar" style={{ background: `hsl(${hue} 55% 38%)` }}>
+    <span className="avatar" aria-hidden="true" style={{ '--avatar-hue': hue }}>
       {name[0]?.toUpperCase()}
     </span>
   );
